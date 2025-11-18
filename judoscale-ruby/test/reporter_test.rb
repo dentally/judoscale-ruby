@@ -155,6 +155,18 @@ module Judoscale
 
         _(log_string).must_include "Reporter starting, will report every ~10 seconds (adapters: test_web, judoscale-ruby[skipped], test_job[skipped])"
       end
+
+      it "allows the reporter loop to be called within a custom block" do
+        loop_logs = []
+        Judoscale.configure do |config|
+          config.around_reporter_loop = ->(&blk) { loop_logs << "before"; blk.call; loop_logs << "after" }
+        end
+
+        stub_request(:post, "http://example.com/api/test-token/v3/reports")
+        run_reporter_start_thread
+
+        _(loop_logs).must_equal ["before", "after"]
+      end
     end
 
     describe "#run_metrics_collection" do

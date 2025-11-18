@@ -172,6 +172,10 @@ Judoscale.configure do |config|
   # Disable reporting for this worker adapter.
   # Default: true
   # config.sidekiq.enabled = !ENV.key?("DISABLE_JUDOSCALE_SIDEKIQ_REPORTING")
+
+  # Add hook around reporter loop
+  # Default: ->(&blk) { blk.call }
+  # config.around_reporter_loop = ->(&blk) { puts "Before loop"; blk.call }
 end
 ```
 

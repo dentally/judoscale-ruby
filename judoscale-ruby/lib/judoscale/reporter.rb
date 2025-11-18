@@ -49,12 +49,14 @@ module Judoscale
         # Advise multi-threaded app servers to ignore this thread for the purposes of fork safety warnings.
         Thread.current.thread_variable_set(:fork_safe, true)
 
-        loop do
-          # Stagger reporting to spread out reports from many processes
-          multiplier = 1 - (rand / 4) # between 0.75 and 1.0
-          sleep config.report_interval_seconds * multiplier
+        config.around_reporter_loop.call do
+          loop do
+            # Stagger reporting to spread out reports from many processes
+            multiplier = 1 - (rand / 4) # between 0.75 and 1.0
+            sleep config.report_interval_seconds * multiplier
 
-          run_metrics_collection(config, metrics_collectors)
+            run_metrics_collection(config, metrics_collectors)
+          end
         end
       end
     end
